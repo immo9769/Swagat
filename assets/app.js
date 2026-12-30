@@ -5,7 +5,7 @@ var D={
   name:'Imran',
   message:'{greeting}, {name}. Welcome back!',
   sound:'chime_voice',
-  theme:'raat',
+  theme:'Midnight',
   paint:'silver',
   customPaint:'#AEB6C2',
   carModel:'ritz',
@@ -27,12 +27,16 @@ var D={
   tripStart:0
 };
 var THEMES={
-  raat:['#0B1530','#1A2C59','#FFC53D','#fff','#1c1400'],
-  laal:['#17070B','#42101B','#FF5A5F','#fff','#2a0003'],
-  sabz:['#04201A','#0C4636','#3DDC97','#fff','#00210f'],
-  neela:['#041826','#0C4163','#4CC9F0','#fff','#001b26'],
-  jamni:['#130B2C','#331F68','#B794FF','#fff','#180836'],
-  din:['#DCE4F2','#F4F7FC','#1D4ED8','#0F1A2E','#fff']
+  Midnight:['#0B1530','#1A2C59','#FFC53D','#fff','#1c1400'],
+  Crimson:['#17070B','#42101B','#FF5A5F','#fff','#2a0003'],
+  Emerald:['#04201A','#0C4636','#3DDC97','#fff','#00210f'],
+  Ocean:['#041826','#0C4163','#4CC9F0','#fff','#001b26'],
+  Violet:['#130B2C','#331F68','#B794FF','#fff','#180836'],
+  Daylight:['#DCE4F2','#F4F7FC','#1D4ED8','#0F1A2E','#fff'],
+  Sunset:['#230C18','#591D33','#FF9F43','#fff','#291100'],
+  Graphite:['#11141B','#242B38','#A0AEC0','#fff','#11141B'],
+  Rose:['#240B1A','#541B3C','#FF75A0','#fff','#2b0012'],
+  Cyber:['#050816','#101B3B','#00F5D4','#fff','#00241e']
 };
 var PAINT={red:'#C8202F',white:'#E9EDF2',silver:'#AEB6C2',grey:'#5C6573',black:'#20252f',blue:'#1F4FB8'};
 var CAR_MODELS={ritz:'Maruti Ritz',city:'Honda City',innova:'Toyota Innova',swift:'Maruti Swift',thar:'Mahindra Thar',fortuner:'Fortuner'};
@@ -79,10 +83,6 @@ function updateCar3D(){
   carHome.setOptions(opts);
   carShow.setOptions(opts);
   carHome.lights=lightsOn;
-  var ritz=S.carModel==='ritz';
-  ['home','show'].forEach(function(p){$(p+'CarImg').parentNode.classList.toggle('hidden',!ritz);$(p+'Car3d').classList.toggle('hidden',ritz);});
-  $('carHint').classList.toggle('hidden',ritz);
-  $('home').classList.toggle('lights',lightsOn);
 }
 
 function theme(){
@@ -95,16 +95,9 @@ function theme(){
   updateCar3D();
 }
 
-var icons={};
-function icon(k,f){if(!(k in icons))icons[k]=f();return icons[k];}
-function playing(){var o={};try{o=JSON.parse(N.now())||{};}catch(e){}
-  var h=o.access===false?'<span data-do="access">Song name dikhane ke liye yahan tap karo</span>':o.t?esc(o.t)+(o.a?' <small>'+esc(o.a)+'</small>':''):'';
-  Array.prototype.forEach.call(document.querySelectorAll('.np'),function(e){if(e.innerHTML!==h)e.innerHTML=h;});}
-
 function renderDock(){
   $('dockApps').innerHTML=S.shortcuts.map(function(sc,i){
-    var src=sc.pkg?icon(sc.pkg+sc.cls,function(){return N.icon(sc.pkg,sc.cls);}):icon(sc.open,function(){return N.kindIcon(sc.open);});
-    var ic=src?'<img class="sc-icon" src="'+src+'" alt="">':'';
+    var ic=sc.pkg?'<img class="sc-icon" src="'+N.icon(sc.pkg,sc.cls)+'" alt="">':'';
     return '<div class="btn glass" data-sc="'+i+'">'+ic+esc(sc.label)+'</div>';
   }).join('');
 }
@@ -114,8 +107,9 @@ function tick(){
   $('clock').innerHTML=N.is24h()?h+':'+m:(h%12||12)+':'+m+'<small> '+(h<12?'AM':'PM')+'</small>';
   $('greet').textContent=greeting()+', '+S.name;
   $('date').textContent=d.toDateString();
-  $('trip').textContent=drive();
-  playing();
+  var np=(N.nowPlaying&&N.nowPlaying())||'Tap \u25B6 to play music';
+  if($('nowPlaying'))$('nowPlaying').textContent=np;
+  if($('sNowPlaying'))$('sNowPlaying').textContent=np;
   if(mode==='saver')$('sClock').innerHTML=$('clock').innerHTML;
 }
 
@@ -139,7 +133,7 @@ function end(){
   var first=mode==='welcome';
   timers.forEach(clearTimeout);timers=[];mode='';
   $('show').className='overlay hidden';
-  carShow.lights=false;$('show').classList.remove('lights');
+  carShow.lights=false;
   arm();
   if(first)firstHome();
 }
@@ -163,11 +157,11 @@ function welcome(){
   open('welcome dim',line,S.carName);mode='welcome';
   var c=$('show').classList;
   later(250,function(){
-    carShow.lights=true;$('show').classList.add('lights');
+    carShow.lights=true;
     N.play(S.sound,S.sound==='cabin'?'Welcome aboard, Captain '+S.name+'. Please fasten your seat belt, and enjoy the ride.':line);
   });
-  later(450,function(){carShow.lights=false;$('show').classList.remove('lights');});
-  later(650,function(){carShow.lights=true;$('show').classList.add('lights');c.remove('dim');});
+  later(450,function(){carShow.lights=false;});
+  later(650,function(){carShow.lights=true;c.remove('dim');});
   later(6500,end);
 }
 function bye(){
@@ -175,17 +169,17 @@ function bye(){
   open('bye',line,'Drive time '+drive());
   S.tripStart=Date.now();save();
   var c=$('show').classList;
-  carShow.lights=true;$('show').classList.add('lights');
+  carShow.lights=true;
   if(S.sound!=='off')N.play('chime_voice',line);
   [1300,1900].forEach(function(t){
-    later(t,function(){carShow.lights=false;$('show').classList.remove('lights');});
-    later(t+250,function(){carShow.lights=true;$('show').classList.add('lights');});
+    later(t,function(){carShow.lights=false;});
+    later(t+250,function(){carShow.lights=true;});
   });
-  later(6000,function(){carShow.lights=false;$('show').classList.remove('lights');c.add('dim');});
+  later(6000,function(){carShow.lights=false;c.add('dim');});
 }
 function saver(){
   open('saver',S.name,'Tap to return');
-  carShow.lights=true;$('show').classList.add('lights');tick();
+  carShow.lights=true;tick();
   if(S.saverMessage)N.play('voice',fill(S.saverMessage));
 }
 
@@ -242,7 +236,11 @@ function apps(forShortcut){
 }
 
 var ACT={
-  access:function(){N.mediaAccess();},
+  nextTheme:function(){
+    var keys=Object.keys(THEMES);
+    var idx=(keys.indexOf(S.theme)+1)%keys.length;
+    S.theme=keys[idx];save();theme();
+  },
   lights:function(){lightsOn=!lightsOn;updateCar3D();},
   bye:bye,
   settings:function(){panel('settings');sync();},
@@ -270,7 +268,9 @@ var ACT={
 };
 
 document.addEventListener('click',function(e){
-  if(mode&&!e.target.closest('[data-media]')){N.stop();end();return;}
+  var med=e.target.closest('[data-media]');
+  if(med){N.media(med.getAttribute('data-media'));setTimeout(tick,300);arm();return;}
+  if(mode){N.stop();end();return;}
   var delSc=e.target.closest('[data-sc-del]');
   if(delSc){
     var di=Number(delSc.getAttribute('data-sc-del'));
@@ -294,7 +294,7 @@ document.addEventListener('click',function(e){
     if(sc){if(sc.open)N.open(sc.open);else if(sc.pkg)N.openApp(sc.pkg,sc.cls);}
     arm();return;
   }
-  var t=e.target.closest('.btn,.greet,[data-do]');
+  var t=e.target.closest('.btn,.greet');
   if(!t){arm();return;}
   var a=t.getAttribute('data-do'),v=t.getAttribute('data-val');
   if(t.id==='greet')welcome();
@@ -315,10 +315,8 @@ document.addEventListener('input',function(e){
 
 function loop(){
   if(!paused){
-    if(S.carModel!=='ritz'){
-      if(mode)carShow.render();
-      else if($('settings').className.indexOf('hidden')>0&&$('drawer').className.indexOf('hidden')>0)carHome.render();
-    }
+    if(mode)carShow.render();
+    else if($('settings').className.indexOf('hidden')>0&&$('drawer').className.indexOf('hidden')>0)carHome.render();
   }
   requestAnimationFrame(loop);
 }
