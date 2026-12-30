@@ -7,10 +7,11 @@ var D={
   sound:'chime_voice',
   theme:'raat',
   paint:'silver',
-  carModel:'hatch',
+  customPaint:'#AEB6C2',
+  carModel:'ritz',
   carName:'Maruti Suzuki Ritz',
   plate:'',
-  cars:[{id:1,carName:'Maruti Suzuki Ritz',carModel:'hatch',paint:'silver',plate:''}],
+  cars:[{id:1,carName:'Maruti Suzuki Ritz',carModel:'ritz',paint:'silver',customPaint:'#AEB6C2',plate:''}],
   activeCar:0,
   shortcuts:[
     {label:'Maps',open:'maps'},
@@ -34,7 +35,7 @@ var THEMES={
   din:['#DCE4F2','#F4F7FC','#1D4ED8','#0F1A2E','#fff']
 };
 var PAINT={red:'#C8202F',white:'#E9EDF2',silver:'#AEB6C2',grey:'#5C6573',black:'#20252f',blue:'#1F4FB8'};
-var CAR_MODELS={hatch:'Hatch',sedan:'Sedan',suv:'SUV',coupe:'Coupe',offroad:'4x4'};
+var CAR_MODELS={ritz:'Maruti Ritz',city:'Honda City',innova:'Toyota Innova',swift:'Maruti Swift',thar:'Mahindra Thar',fortuner:'Fortuner'};
 var OPTS={
   sound:{chime_voice:'Chime + voice',voice:'Voice',cabin:'Flight style',chime:'Chime',audio:'My audio',off:'Off'},
   carModel:CAR_MODELS,
@@ -63,17 +64,18 @@ var carShow=new Car3D($('showCar3d'),{model:S.carModel,paint:PAINT[S.paint]||PAI
 
 function syncActiveCarToRoot(){
   var c=S.cars[S.activeCar]||S.cars[0];
-  S.carName=c.carName;S.carModel=c.carModel;S.paint=c.paint;S.plate=c.plate;
+  S.carName=c.carName;S.carModel=c.carModel;S.paint=c.paint;S.customPaint=c.customPaint||PAINT[c.paint]||PAINT.silver;S.plate=c.plate;
 }
 function syncRootToActiveCar(){
   var c=S.cars[S.activeCar];
-  if(c){c.carName=S.carName;c.carModel=S.carModel;c.paint=S.paint;c.plate=S.plate;}
+  if(c){c.carName=S.carName;c.carModel=S.carModel;c.paint=S.paint;c.customPaint=S.customPaint;c.plate=S.plate;}
 }
 syncActiveCarToRoot();
 
 function updateCar3D(){
   var t=THEMES[S.theme]||THEMES.raat;
-  var opts={model:S.carModel,paint:PAINT[S.paint]||PAINT.silver,plate:S.plate,accent:t[2]};
+  var paintHex=S.customPaint||PAINT[S.paint]||PAINT.silver;
+  var opts={model:S.carModel,paint:paintHex,plate:S.plate,accent:t[2]};
   carHome.setOptions(opts);
   carShow.setOptions(opts);
   carHome.lights=lightsOn;
