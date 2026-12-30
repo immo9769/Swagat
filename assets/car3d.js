@@ -1,49 +1,44 @@
 (function(global){
 'use strict';
 
-// Realistic sculpted 3D car profiles (Maruti Ritz, Honda City, Toyota Innova, Maruti Swift, Mahindra Thar, Toyota Fortuner)
+// Realistic 3D Car Profiles: Maruti Ritz, Honda City, Toyota Innova, Maruti Swift, Mahindra Thar, Toyota Fortuner
 var MODELS={
   ritz:{
     name:'Maruti Suzuki Ritz',
-    w:1.78, len:3.75, h:1.58, clearance:0.17,
-    hoodZ:1.05, cabinStart:0.75, cabinEnd:-1.25, roofPeak:-0.15,
-    hoodH:0.58, beltH:0.76, roofH:1.48, rearSlope:0.35,
-    wheelZ:[1.18,-1.18], wheelR:0.32, boxy:false
+    w:1.78, len:3.75, clearance:0.17, wheelR:0.32, wheelZ:[1.18,-1.18],
+    // Side profile: [z, y] from front bumper to rear bumper
+    profile:[[1.88,0.22],[1.85,0.48],[1.62,0.58],[1.05,0.68],[0.52,1.22],[-0.15,1.46],[-1.15,1.40],[-1.68,0.82],[-1.86,0.52],[-1.88,0.22]],
+    beltY:0.74, roofRails:false, spareWheel:false
   },
   city:{
     name:'Honda City',
-    w:1.82, len:4.45, h:1.46, clearance:0.16,
-    hoodZ:1.25, cabinStart:0.85, cabinEnd:-1.05, roofPeak:-0.05,
-    hoodH:0.54, beltH:0.72, roofH:1.38, rearSlope:0.55,
-    wheelZ:[1.36,-1.36], wheelR:0.34, boxy:false
+    w:1.82, len:4.45, clearance:0.16, wheelR:0.34, wheelZ:[1.36,-1.36],
+    profile:[[2.22,0.20],[2.18,0.44],[1.85,0.54],[1.15,0.64],[0.55,1.18],[-0.15,1.36],[-0.95,1.28],[-1.65,0.82],[-2.18,0.74],[-2.22,0.20]],
+    beltY:0.70, roofRails:false, spareWheel:false
   },
   innova:{
     name:'Toyota Innova',
-    w:1.92, len:4.65, h:1.78, clearance:0.20,
-    hoodZ:1.30, cabinStart:0.95, cabinEnd:-1.85, roofPeak:-0.30,
-    hoodH:0.68, beltH:0.88, roofH:1.68, rearSlope:0.25,
-    wheelZ:[1.42,-1.42], wheelR:0.38, boxy:false
+    w:1.92, len:4.65, clearance:0.20, wheelR:0.38, wheelZ:[1.42,-1.42],
+    profile:[[2.32,0.24],[2.28,0.58],[1.95,0.70],[1.22,0.82],[0.65,1.42],[-0.20,1.66],[-1.75,1.60],[-2.18,1.02],[-2.30,0.62],[-2.32,0.24]],
+    beltY:0.86, roofRails:true, spareWheel:false
   },
   swift:{
     name:'Maruti Swift',
-    w:1.80, len:3.85, h:1.50, clearance:0.16,
-    hoodZ:1.10, cabinStart:0.72, cabinEnd:-1.35, roofPeak:-0.20,
-    hoodH:0.56, beltH:0.74, roofH:1.42, rearSlope:0.30,
-    wheelZ:[1.22,-1.22], wheelR:0.33, boxy:false
+    w:1.80, len:3.85, clearance:0.16, wheelR:0.33, wheelZ:[1.22,-1.22],
+    profile:[[1.92,0.20],[1.88,0.46],[1.62,0.56],[1.05,0.66],[0.48,1.18],[-0.20,1.40],[-1.25,1.32],[-1.75,0.80],[-1.90,0.50],[-1.92,0.20]],
+    beltY:0.72, roofRails:false, spareWheel:false
   },
   thar:{
     name:'Mahindra Thar',
-    w:1.94, len:4.05, h:1.86, clearance:0.26,
-    hoodZ:1.10, cabinStart:0.75, cabinEnd:-1.75, roofPeak:-0.45,
-    hoodH:0.84, beltH:0.96, roofH:1.78, rearSlope:0.08,
-    wheelZ:[1.32,-1.32], wheelR:0.43, boxy:true
+    w:1.94, len:4.05, clearance:0.26, wheelR:0.43, wheelZ:[1.32,-1.32],
+    profile:[[2.02,0.30],[1.98,0.72],[1.78,0.84],[1.05,0.90],[0.78,1.64],[-0.20,1.76],[-1.78,1.74],[-1.96,1.05],[-2.00,0.68],[-2.02,0.30]],
+    beltY:0.94, roofRails:false, spareWheel:true
   },
   fortuner:{
     name:'Toyota Fortuner',
-    w:1.98, len:4.75, h:1.84, clearance:0.24,
-    hoodZ:1.35, cabinStart:0.90, cabinEnd:-1.85, roofPeak:-0.35,
-    hoodH:0.76, beltH:0.94, roofH:1.76, rearSlope:0.20,
-    wheelZ:[1.45,-1.45], wheelR:0.42, boxy:false
+    w:1.98, len:4.75, clearance:0.24, wheelR:0.42, wheelZ:[1.45,-1.45],
+    profile:[[2.38,0.28],[2.34,0.66],[2.02,0.78],[1.25,0.90],[0.68,1.52],[-0.25,1.74],[-1.85,1.66],[-2.25,1.08],[-2.35,0.68],[-2.38,0.28]],
+    beltY:0.92, roofRails:true, spareWheel:false
   }
 };
 
@@ -61,66 +56,62 @@ function shade(rgb,k,spec){
   return 'rgb('+r+','+g+','+b+')';
 }
 
-function buildSculptedMesh(m){
-  var hw=m.w/2, hl=m.len/2, c=m.clearance;
-  var taper=m.boxy?0.05:0.16;
+function buildRealisticMesh(m){
+  var hw=m.w/2;
+  var p=m.profile;
   var faces=[];
 
-  function quad(a,b,d,e,type){
-    faces.push({pts:[a,b,d,e],type:type});
+  function quad(a,b,c,d,type,n){
+    faces.push({pts:[a,b,c,d],type:type,n:n||[0,1,0]});
   }
 
-  // Lower sculpted body (front bumper -> hood -> cabin -> rear)
-  var zF=hl, zH=m.hoodZ, zCS=m.cabinStart, zCE=m.cabinEnd, zR=-hl;
-  var yB=c, yH=m.hoodH, yBelt=m.beltH, yRoof=m.roofH;
+  // Extrude smooth profile across width with shoulder taper
+  for(var i=0;i<p.length-1;i++){
+    var z0=p[i][0], y0=p[i][1];
+    var z1=p[i+1][0], y1=p[i+1][1];
+    var t0=y0>m.beltY?0.82:0.96;
+    var t1=y1>m.beltY?0.82:0.96;
+    var isGlass=(i===3||i===6); // windshield & rear window
+    var type=isGlass?'glass':'paint';
 
-  // Front fascia
-  quad([-hw*0.92,yB,zF],[hw*0.92,yB,zF],[hw*0.90,yH*0.82,zF-0.06],[-hw*0.90,yH*0.82,zF-0.06],'paint');
-  // Front grille
-  quad([-hw*0.52,yB+0.08,zF+0.01],[hw*0.52,yB+0.08,zF+0.01],[hw*0.48,yH*0.72,zF-0.02],[-hw*0.48,yH*0.72,zF-0.02],'dark');
-
-  // Hood
-  quad([-hw*0.90,yH*0.82,zF-0.06],[hw*0.90,yH*0.82,zF-0.06],[hw*0.96,yBelt,zCS],[-hw*0.96,yBelt,zCS],'paint');
-
-  // Windshield
-  quad([-hw*0.94,yBelt,zCS],[hw*0.94,yBelt,zCS],[hw*(1-taper),yRoof,m.roofPeak+0.35],[-hw*(1-taper),yRoof,m.roofPeak+0.35],'glass');
-
-  // Roof
-  quad([-hw*(1-taper),yRoof,m.roofPeak+0.35],[hw*(1-taper),yRoof,m.roofPeak+0.35],[hw*(1-taper),yRoof*0.98,zCE+m.rearSlope],[-hw*(1-taper),yRoof*0.98,zCE+m.rearSlope],'paint');
-
-  // Rear window
-  quad([-hw*(1-taper),yRoof*0.98,zCE+m.rearSlope],[hw*(1-taper),yRoof*0.98,zCE+m.rearSlope],[hw*0.94,yBelt,zCE],[-hw*0.94,yBelt,zCE],'glass');
-
-  // Trunk / Rear deck
-  if(zCE>zR+0.25){
-    quad([-hw*0.94,yBelt,zCE],[hw*0.94,yBelt,zCE],[hw*0.92,yBelt*0.94,zR+0.05],[-hw*0.92,yBelt*0.94,zR+0.05],'paint');
+    // Top/center strip
+    quad([-hw*t0,y0,z0],[hw*t0,y0,z0],[hw*t1,y1,z1],[-hw*t1,y1,z1],type,[0,0.8,0.2]);
+    // Left & Right side panels
+    [-1,1].forEach(function(s){
+      var x0=s*hw*t0, x1=s*hw*t1;
+      var xb=s*hw*0.98;
+      if(y0>m.beltY && y1>m.beltY){
+        // Side window
+        quad([x0,y0,z0],[x1,y1,z1],[s*hw*0.95,m.beltY,z1],[s*hw*0.95,m.beltY,z0],'glass',[s,0.2,0]);
+      }else{
+        // Lower body side
+        quad([xb,m.clearance,z0],[xb,m.clearance,z1],[x1,y1,z1],[x0,y0,z0],'paint',[s,0.1,0]);
+      }
+    });
   }
 
-  // Rear fascia
-  quad([hw*0.92,yB,zR],[-hw*0.92,yB,zR],[-hw*0.92,yBelt*0.94,zR+0.05],[hw*0.92,yBelt*0.94,zR+0.05],'paint');
-  // Rear bumper trim
-  quad([hw*0.93,yB,zR-0.02],[-hw*0.93,yB,zR-0.02],[-hw*0.93,yB+0.16,zR-0.01],[hw*0.93,yB+0.16,zR-0.01],'trim');
+  // Front & Rear bumpers
+  var fz=p[0][0], fy=p[0][1];
+  quad([-hw*0.94,m.clearance,fz],[hw*0.94,m.clearance,fz],[hw*0.94,fy,fz],[-hw*0.94,fy,fz],'trim',[0,0,1]);
+  // Grille
+  quad([-hw*0.52,m.clearance+0.06,fz+0.02],[hw*0.52,m.clearance+0.06,fz+0.02],[hw*0.48,fy+0.12,fz+0.01],[-hw*0.48,fy+0.12,fz+0.01],'dark',[0,0,1]);
 
-  // Left & Right lower body sides
+  var rz=p[p.length-1][0], ry=p[p.length-1][1];
+  quad([hw*0.94,m.clearance,rz],[-hw*0.94,m.clearance,rz],[-hw*0.94,ry,rz],[hw*0.94,ry,rz],'trim',[0,0,-1]);
+
+  // Side mirrors
   [-1,1].forEach(function(s){
-    var x=s*hw;
-    var xTop=s*hw*0.95;
-    var xRoof=s*hw*(1-taper);
-    // Side body
-    if(s===1){
-      quad([x*0.92,yB,zF],[x*0.92,yB,zR],[xTop,yBelt*0.94,zR+0.05],[xTop,yBelt,zCS],'paint');
-      quad([x*0.92,yB,zF],[xTop,yBelt,zCS],[x*0.90,yH*0.82,zF-0.06],[x*0.92,yB,zF],'paint');
-      // Side windows
-      quad([xTop,yBelt,zCS],[xTop,yBelt,zCE],[xRoof,yRoof*0.98,zCE+m.rearSlope],[xRoof,yRoof,m.roofPeak+0.35],'glass');
-    }else{
-      quad([x*0.92,yB,zR],[x*0.92,yB,zF],[xTop,yBelt,zCS],[xTop,yBelt*0.94,zR+0.05],'paint');
-      quad([x*0.92,yB,zF],[x*0.90,yH*0.82,zF-0.06],[xTop,yBelt,zCS],[x*0.92,yB,zF],'paint');
-      // Side windows
-      quad([xTop,yBelt,zCE],[xTop,yBelt,zCS],[xRoof,yRoof,m.roofPeak+0.35],[xRoof,yRoof*0.98,zCE+m.rearSlope],'glass');
-    }
-    // Side mirror
-    quad([xTop,yBelt+0.04,zCS-0.12],[xTop+s*0.14,yBelt+0.06,zCS-0.16],[xTop+s*0.14,yBelt+0.14,zCS-0.16],[xTop,yBelt+0.12,zCS-0.12],'paint');
+    var mz=p[3][0]-0.15, my=m.beltY+0.05;
+    quad([s*hw*0.95,my,mz],[s*(hw+0.14),my+0.03,mz-0.06],[s*(hw+0.14),my+0.11,mz-0.06],[s*hw*0.95,my+0.08,mz],'paint',[s,0,0]);
   });
+
+  // Roof rails for SUV/MPV
+  if(m.roofRails){
+    [-1,1].forEach(function(s){
+      var rx=s*hw*0.72, ry=p[5][1]+0.03;
+      quad([rx,ry,p[4][0]],[rx+s*0.04,ry,p[4][0]],[rx+s*0.04,ry,p[6][0]],[rx,ry,p[6][0]],'trim',[0,1,0]);
+    });
+  }
 
   return faces;
 }
@@ -130,7 +121,7 @@ function Car3D(canvas, opts){
   this.ctx=canvas.getContext('2d');
   this.opts=opts||{};
   this.yaw=0.62;
-  this.pitch=0.20;
+  this.pitch=0.18;
   this.velYaw=0;
   this.autoSpin=true;
   this.lights=false;
@@ -148,7 +139,7 @@ Car3D.prototype._bind=function(){
     if(!self.drag)return;
     var dx=x-self.lastX, dy=y-self.lastY;
     self.yaw+=dx*0.012;
-    self.pitch=Math.max(0.05,Math.min(0.62,self.pitch+dy*0.008));
+    self.pitch=Math.max(0.04,Math.min(0.58,self.pitch+dy*0.008));
     self.velYaw=dx*0.008;
     self.lastX=x;self.lastY=y;
   }
@@ -174,7 +165,7 @@ Car3D.prototype.project=function(p,w,h,scale){
   var z2=p[1]*sp + z1*cp;
   var dist=6.8;
   var f=dist/(dist+z2);
-  return [w/2 + x1*scale*f, h*0.60 - y2*scale*f, z2, f];
+  return [w/2 + x1*scale*f, h*0.61 - y2*scale*f, z2, f];
 };
 
 Car3D.prototype.render=function(){
@@ -189,7 +180,7 @@ Car3D.prototype.render=function(){
   this.t+=0.03;
   if(!this.drag){
     if(Math.abs(this.velYaw)>0.0005){this.yaw+=this.velYaw;this.velYaw*=0.94;}
-    else if(this.autoSpin){this.yaw+=0.007;}
+    else if(this.autoSpin){this.yaw+=0.006;}
   }
 
   var m=MODELS[this.opts.model]||MODELS.ritz;
@@ -197,20 +188,20 @@ Car3D.prototype.render=function(){
   var accentRgb=hexToRgb(this.opts.accent||'#FFC53D');
   var scale=Math.min(W,H)*0.21;
 
-  // Ground reflection & animated underglow
-  var gx=W/2, gy=H*0.65;
-  var glowR=scale*2.35;
+  // Studio floor shadow & animated underglow
+  var gx=W/2, gy=H*0.66;
+  var glowR=scale*2.45;
   var grd=ctx.createRadialGradient(gx,gy,glowR*0.1,gx,gy,glowR);
-  var pulse=0.22+0.08*Math.sin(this.t*1.6);
-  grd.addColorStop(0,'rgba('+accentRgb[0]+','+accentRgb[1]+','+accentRgb[2]+','+(this.lights?pulse*1.6:pulse*0.65)+')');
-  grd.addColorStop(0.55,'rgba(0,0,0,0.48)');
+  var pulse=0.20+0.07*Math.sin(this.t*1.6);
+  grd.addColorStop(0,'rgba('+accentRgb[0]+','+accentRgb[1]+','+accentRgb[2]+','+(this.lights?pulse*1.6:pulse*0.55)+')');
+  grd.addColorStop(0.55,'rgba(0,0,0,0.55)');
   grd.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=grd;
   ctx.beginPath();
-  ctx.ellipse(gx,gy,glowR,glowR*0.30,0,0,Math.PI*2);
+  ctx.ellipse(gx,gy,glowR,glowR*0.28,0,0,Math.PI*2);
   ctx.fill();
 
-  var allFaces=buildSculptedMesh(m);
+  var allFaces=buildRealisticMesh(m);
   var self=this;
   var projected=allFaces.map(function(f){
     var pts=f.pts.map(function(p){return self.project(p,W,H,scale);});
@@ -219,8 +210,7 @@ Car3D.prototype.render=function(){
   });
 
   projected.sort(function(a,b){return b.z - a.z;});
-
-  var sheen=Math.sin(this.t*1.2 + this.yaw*2)*0.5+0.5;
+  var sheen=Math.sin(this.t*1.1 + this.yaw*2)*0.5+0.5;
 
   projected.forEach(function(f){
     var pts=f.pts;
@@ -231,32 +221,38 @@ Car3D.prototype.render=function(){
     ctx.lineTo(pts[3][0],pts[3][1]);
     ctx.closePath();
 
-    var light=0.52 + 0.38*Math.sin(self.yaw + f.z*0.28);
+    var light=0.48 + 0.42*Math.sin(self.yaw + f.z*0.25);
     if(f.type==='paint'){
-      ctx.fillStyle=shade(paintRgb, light, sheen*32);
-      ctx.strokeStyle='rgba(255,255,255,0.18)';
+      var minY=Math.min(pts[0][1],pts[1][1],pts[2][1],pts[3][1]);
+      var maxY=Math.max(pts[0][1],pts[1][1],pts[2][1],pts[3][1]);
+      var cg=ctx.createLinearGradient(0,minY,0,maxY+1);
+      cg.addColorStop(0,shade(paintRgb, light+0.15, sheen*42));
+      cg.addColorStop(0.5,shade(paintRgb, light, sheen*18));
+      cg.addColorStop(1,shade(paintRgb, light*0.72, 0));
+      ctx.fillStyle=cg;
+      ctx.strokeStyle='rgba(255,255,255,0.12)';
     }else if(f.type==='glass'){
-      ctx.fillStyle='rgba(16,30,54,0.86)';
-      ctx.strokeStyle='rgba(190,225,255,0.42)';
+      ctx.fillStyle='rgba(14,26,48,0.88)';
+      ctx.strokeStyle='rgba(190,225,255,0.38)';
     }else if(f.type==='trim'){
-      ctx.fillStyle='rgb(28,32,40)';
+      ctx.fillStyle='rgb(24,28,36)';
       ctx.strokeStyle='rgba(255,255,255,0.08)';
     }else{
-      ctx.fillStyle='rgb(14,16,22)';
+      ctx.fillStyle='rgb(12,14,20)';
       ctx.strokeStyle='rgba(255,255,255,0.06)';
     }
-    ctx.lineWidth=Math.max(1,dpr*0.8);
+    ctx.lineWidth=Math.max(0.8,dpr*0.6);
     ctx.fill();
     ctx.stroke();
   });
 
-  // 3D Alloy Wheels
+  // Detailed Multi-Spoke Alloy Wheels
   var wx=m.w*0.48;
   var wheelPts=[
-    [-wx,m.wheelR*0.75,m.wheelZ[0]],
-    [wx,m.wheelR*0.75,m.wheelZ[0]],
-    [-wx,m.wheelR*0.75,m.wheelZ[1]],
-    [wx,m.wheelR*0.75,m.wheelZ[1]]
+    [-wx,m.wheelR*0.72,m.wheelZ[0]],
+    [wx,m.wheelR*0.72,m.wheelZ[0]],
+    [-wx,m.wheelR*0.72,m.wheelZ[1]],
+    [wx,m.wheelR*0.72,m.wheelZ[1]]
   ];
   var wheels=wheelPts.map(function(w){
     var p=self.project(w,W,H,scale);
@@ -265,41 +261,55 @@ Car3D.prototype.render=function(){
 
   wheels.forEach(function(w){
     var x=w.p[0], y=w.p[1], r=w.r;
+    // Tire
     ctx.beginPath();
-    ctx.ellipse(x,y,r*0.76,r,0,0,Math.PI*2);
-    ctx.fillStyle='#101319';
+    ctx.ellipse(x,y,r*0.78,r,0,0,Math.PI*2);
+    ctx.fillStyle='#0e1117';
     ctx.fill();
     ctx.lineWidth=Math.max(1.5,dpr);
-    ctx.strokeStyle='#2f3644';
+    ctx.strokeStyle='#2a303c';
     ctx.stroke();
+    // Alloy rim
     ctx.beginPath();
-    ctx.ellipse(x,y,r*0.48,r*0.62,0,0,Math.PI*2);
-    ctx.fillStyle='#b2bccb';
+    ctx.ellipse(x,y,r*0.52,r*0.66,0,0,Math.PI*2);
+    ctx.fillStyle='#bcc6d4';
     ctx.fill();
+    // Spokes
+    ctx.strokeStyle='#2a303c';
+    ctx.lineWidth=Math.max(1.2,dpr*0.9);
+    for(var s=0;s<5;s++){
+      var ang=self.t*0.5 + s*(Math.PI*2/5);
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x+Math.cos(ang)*r*0.48, y+Math.sin(ang)*r*0.62);
+      ctx.stroke();
+    }
+    // Center cap
     ctx.beginPath();
-    ctx.ellipse(x,y,r*0.18,r*0.24,0,0,Math.PI*2);
-    ctx.fillStyle='#222';
+    ctx.ellipse(x,y,r*0.16,r*0.20,0,0,Math.PI*2);
+    ctx.fillStyle='#181c24';
     ctx.fill();
   });
 
   // Headlights & Taillights
-  var frontZ=m.len/2;
-  var hl=[[-m.w*0.36,m.hoodH*0.68,frontZ],[m.w*0.36,m.hoodH*0.68,frontZ]];
-  var tl=[[-m.w*0.36,m.beltH*0.80,-frontZ],[m.w*0.36,m.beltH*0.80,-frontZ]];
+  var frontZ=m.profile[0][0];
+  var rearZ=m.profile[m.profile.length-1][0];
+  var hl=[[-m.w*0.36,m.profile[1][1],frontZ],[m.w*0.36,m.profile[1][1],frontZ]];
+  var tl=[[-m.w*0.36,m.beltY*0.86,rearZ],[m.w*0.36,m.beltY*0.86,rearZ]];
   hl.forEach(function(pt){
     var p=self.project(pt,W,H,scale);
     if(p[2]<0.8){
       ctx.beginPath();
-      ctx.arc(p[0],p[1],scale*0.085*p[3],0,Math.PI*2);
+      ctx.arc(p[0],p[1],scale*0.09*p[3],0,Math.PI*2);
       ctx.fillStyle=self.lights?'#fffbe6':'#dce5f0';
       ctx.fill();
       if(self.lights){
-        var lg=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],scale*0.58);
-        lg.addColorStop(0,'rgba(255,248,200,0.88)');
+        var lg=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],scale*0.62);
+        lg.addColorStop(0,'rgba(255,248,200,0.9)');
         lg.addColorStop(1,'rgba(255,248,200,0)');
         ctx.fillStyle=lg;
         ctx.beginPath();
-        ctx.arc(p[0],p[1],scale*0.58,0,Math.PI*2);
+        ctx.arc(p[0],p[1],scale*0.62,0,Math.PI*2);
         ctx.fill();
       }
     }
@@ -308,7 +318,7 @@ Car3D.prototype.render=function(){
     var p=self.project(pt,W,H,scale);
     if(p[2]<0.8){
       ctx.beginPath();
-      ctx.arc(p[0],p[1],scale*0.08*p[3],0,Math.PI*2);
+      ctx.arc(p[0],p[1],scale*0.085*p[3],0,Math.PI*2);
       ctx.fillStyle=self.lights?'#ff2a4b':'#8a1c28';
       ctx.fill();
     }
