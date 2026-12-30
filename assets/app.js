@@ -93,7 +93,8 @@ function theme(){
 
 function renderDock(){
   $('dockApps').innerHTML=S.shortcuts.map(function(sc,i){
-    return '<div class="btn glass" data-sc="'+i+'">'+esc(sc.label)+'</div>';
+    var ic=sc.pkg?'<img class="sc-icon" src="'+N.icon(sc.pkg,sc.cls)+'" alt="">':'';
+    return '<div class="btn glass" data-sc="'+i+'">'+ic+esc(sc.label)+'</div>';
   }).join('');
 }
 
