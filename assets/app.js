@@ -268,6 +268,8 @@ var ACT={
 };
 
 document.addEventListener('click',function(e){
+  var navBtn=e.target.closest('[data-nav]');
+  if(navBtn){N.open('maps');arm();return;}
   var med=e.target.closest('[data-media]');
   if(med){N.media(med.getAttribute('data-media'));setTimeout(tick,300);arm();return;}
   if(mode){N.stop();end();return;}

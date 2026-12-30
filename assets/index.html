@@ -14,8 +14,16 @@
  <div class="main">
   <div class="clockbox glass-card">
    <div id="clock" class="clock"></div>
+   <div class="speed-row">
+    <div id="speedBox" class="speed-box"><span id="speedVal">0</span> <small>km/h</small></div>
+    <div id="speedAlert" class="speed-alert hidden">OVER LIMIT!</div>
+   </div>
    <div id="carName" class="big"></div>
    <div id="nowPlaying" class="muted now-playing">No music playing</div>
+   <div class="row" style="margin-top:1.2vmin">
+    <div class="btn glass" data-nav="home">&#127968; Home</div>
+    <div class="btn glass" data-nav="work">&#128188; Work</div>
+   </div>
   </div>
   <div class="stage">
    <img id="homeCarImg" class="car-real" src="ritz.png" alt="Maruti Suzuki Ritz">
@@ -45,7 +53,9 @@
    <div class="btn primary" data-do="carNew">+ New Car</div>
    <div class="btn glass" data-do="carDel">Delete Active Car</div>
   </div>
+  <p>Car Brand (30 Brands)</p><div class="chips" data-key="carBrand"></div>
   <p>3D Car Model</p><div class="chips" data-key="carModel"></div>
+  <p>Speed Limit (km/h)</p><div class="chips" data-key="speedLimit"></div>
   <p>Body Paint</p><div class="chips" data-key="paint"></div>
   <label>Custom Paint Color<input type="color" data-key="customPaint" style="height:8vmin;padding:1vmin"></label>
   <label>Car name<input data-key="carName" maxlength="30"></label>

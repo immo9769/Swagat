@@ -67,6 +67,12 @@ body{font:500 3.6vmin R,sans-serif}
   100%{transform:translateY(-1.2vmin) scale(1.025) perspective(900px) rotateY(1.8deg)}
 }
 .now-playing{margin-top:1.2vmin;font-size:3.2vmin;font-weight:700;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.speed-row{display:flex;align-items:center;gap:1.5vmin;margin:.8vmin 0}
+.speed-box{font-size:6.2vmin;font-weight:700;line-height:1;padding:.8vmin 1.8vmin;border-radius:2vmin;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)}
+.speed-box small{font-size:2.8vmin;opacity:.75}
+.speed-box.over{color:#ff3b30;background:rgba(255,59,48,0.18);border-color:#ff3b30;animation:pulseAlert .7s ease-in-out infinite alternate}
+.speed-alert{font-size:2.8vmin;font-weight:700;color:#fff;background:#ff3b30;padding:.6vmin 1.4vmin;border-radius:1.4vmin;animation:pulseAlert .7s ease-in-out infinite alternate}
+@keyframes pulseAlert{0%{opacity:1;transform:scale(1)}100%{opacity:.78;transform:scale(1.04)}}
 .sc-icon{width:5.2vmin;height:5.2vmin;border-radius:1.2vmin;margin-right:1.2vmin;object-fit:contain}
 
 /* Animated Lane Texture */
