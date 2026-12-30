@@ -1,33 +1,105 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="app.css"><style id="theme"></style></head><body>
+<div class="aurora"></div>
 <div id="home" class="screen">
- <div class="row"><div><div id="greet" class="greet"></div><div id="date" class="muted"></div></div>
-  <div class="row"><div class="btn" data-do="bye">End trip</div><div class="btn" data-do="settings">Settings</div></div></div>
- <div class="main"><div class="clockbox"><div id="clock" class="clock"></div><div class="muted">Drive time <span id="trip"></span></div><div id="carName" class="big"></div></div>
-  <div class="stage"><div id="homeCar" class="car"></div><i class="lane"></i></div></div>
+ <div class="row glass-bar">
+  <div><div id="greet" class="greet"></div><div id="date" class="muted"></div></div>
+  <div class="row">
+   <div class="btn glass" data-do="lights">Lights</div>
+   <div class="btn glass" data-do="bye">End trip</div>
+   <div class="btn glass" data-do="settings">Settings</div>
+  </div>
+ </div>
+ <div class="main">
+  <div class="clockbox glass-card">
+   <div id="clock" class="clock"></div>
+   <div class="muted">Drive time <span id="trip"></span></div>
+   <div id="carName" class="big"></div>
+   <div class="muted" id="carHint">Drag 3D car to rotate 360&deg;</div>
+  </div>
+  <div class="stage">
+   <div class="hero"><img id="homeCarImg" class="car-real" src="car.jpg" alt="Maruti Suzuki Ritz"><i class="spot" style="left:36%;top:48%"></i><i class="spot" style="left:11%;top:47%"></i></div><canvas id="homeCar3d" class="car3d hidden"></canvas>
+   <i class="lane"></i>
+  </div>
+ </div>
  <div class="np"></div>
- <div class="row dock"><div class="row"><div class="btn" data-media="prev">&#9198;&#xFE0E;</div><div class="btn primary" data-media="toggle">&#9199;&#xFE0E;</div><div class="btn" data-media="next">&#9197;&#xFE0E;</div></div>
-  <div class="row" id="short"></div></div>
+ <div class="row dock glass-bar">
+  <div class="row">
+   <div class="btn glass" data-media="prev">&#9198;&#xFE0E;</div>
+   <div class="btn primary" data-media="toggle">&#9199;&#xFE0E;</div>
+   <div class="btn glass" data-media="next">&#9197;&#xFE0E;</div>
+  </div>
+  <div class="row" id="dockApps"></div>
+  <div class="row">
+   <div class="btn glass" data-do="apps">All apps</div>
+  </div>
+ </div>
 </div>
-<div id="settings" class="panel hidden">
- <div class="row"><h2>Settings</h2><div class="btn primary" data-do="done">Done</div></div>
- <label>Your name<input data-key="name" maxlength="30"></label>
- <label>Welcome message ({greeting}, {name})<input data-key="message" maxlength="160"></label>
- <p>Welcome sound</p><div class="chips" data-key="sound"></div>
- <div class="chips"><div class="btn" data-do="audio">Choose my audio</div><div class="btn" data-do="noaudio">Remove audio</div><div class="btn" data-do="preview">Preview welcome</div></div>
- <p>My car</p><div class="chips"><div class="btn" data-do="photo">Choose car photo</div><div class="btn" data-do="nophoto">Remove photo</div><div class="btn" data-do="spin">Add 360 photos (8-36)</div><div class="btn" data-do="nospin">Remove 360</div></div>
- 
- <label>Car name<input data-key="carName" maxlength="30"></label>
- <label>Number plate<input data-key="plate" maxlength="14"></label>
- <p>Theme</p><div class="chips" data-key="theme"></div>
- <p>Welcome again after screen off (minutes)</p><div class="chips" data-key="welcomeGap"></div>
- <p>Screensaver after (seconds, 0 = off)</p><div class="chips" data-key="saverAfter"></div>
- <label>Screensaver voice line (empty = silent)<input data-key="saverMessage" maxlength="120"></label>
- <label>Goodbye message<input data-key="byeMessage" maxlength="120"></label>
- <div class="chips"><div class="btn" data-do="home">Home screen on / off</div><div class="btn" data-do="android">Android settings</div><div class="btn" data-do="access">Allow song name access</div></div>
- <p id="info" class="muted"></p>
+
+<div id="settings" class="panel glass-panel hidden">
+ <div class="row"><h2>Settings &amp; 3D Garage</h2><div class="btn primary" data-do="done">Done</div></div>
+
+ <div class="glass-section">
+  <h3>3D Car Garage (CRUD)</h3>
+  <div id="garageList" class="chips"></div>
+  <div class="chips">
+   <div class="btn primary" data-do="carNew">+ New Car</div>
+   <div class="btn glass" data-do="carDel">Delete Active Car</div>
+  </div>
+  <p>3D Car Model</p><div class="chips" data-key="carModel"></div>
+  <p>Body Paint</p><div class="chips" data-key="paint"></div>
+  <label>Custom Paint Color<input type="color" data-key="customPaint" style="height:8vmin;padding:1vmin"></label>
+  <label>Car name<input data-key="carName" maxlength="30"></label>
+  <label>Number plate<input data-key="plate" maxlength="14"></label>
+ </div>
+
+ <div class="glass-section">
+  <h3>Dock Shortcuts (CRUD)</h3>
+  <div id="dockCrud" class="chips"></div>
+  <div class="chips"><div class="btn primary" data-do="addShortcut">+ Add App Shortcut</div></div>
+ </div>
+
+ <div class="glass-section">
+  <h3>Driver &amp; Welcome</h3>
+  <label>Your name<input data-key="name" maxlength="30"></label>
+  <label>Welcome message ({greeting}, {name})<input data-key="message" maxlength="160"></label>
+  <p>Welcome sound</p><div class="chips" data-key="sound"></div>
+  <div class="chips">
+   <div class="btn glass" data-do="audio">Choose my audio</div>
+   <div class="btn glass" data-do="noaudio">Remove audio</div>
+   <div class="btn glass" data-do="preview">Preview welcome</div>
+  </div>
+ </div>
+
+ <div class="glass-section">
+  <h3>Liquid Glass Theme &amp; Display</h3>
+  <p>Theme</p><div class="chips" data-key="theme"></div>
+  <p>Welcome again after screen off (minutes)</p><div class="chips" data-key="welcomeGap"></div>
+  <p>Screensaver after (seconds, 0 = off)</p><div class="chips" data-key="saverAfter"></div>
+  <label>Screensaver voice line (empty = silent)<input data-key="saverMessage" maxlength="120"></label>
+  <label>Goodbye message<input data-key="byeMessage" maxlength="120"></label>
+  <div class="chips">
+   <div class="btn glass" data-do="home">Home screen on / off</div>
+   <div class="btn glass" data-do="android">Android settings</div>
+   <div class="btn glass" data-do="access">Allow song name access</div>
+  </div>
+  <p id="info" class="muted"></p>
+ </div>
 </div>
-<div id="drawer" class="panel hidden"><div class="row"><h2 id="dtitle">All apps</h2><div class="btn" data-do="pinmode">Edit shortcuts</div><div class="btn" data-do="close">Close</div></div><div id="grid" class="chips"></div></div>
-<div id="show" class="overlay hidden"><div id="sClock" class="clock"></div><div id="showCar" class="car"></div><div id="head" class="head"></div><div id="sub" class="muted2"></div><div id="smedia"><div class="np"></div><div class="row"><div class="btn" data-media="prev">&#9198;&#xFE0E;</div><div class="btn" data-media="toggle">&#9199;&#xFE0E;</div><div class="btn" data-media="next">&#9197;&#xFE0E;</div></div></div></div>
-<script src="app.js"></script></body></html>
+
+<div id="drawer" class="panel glass-panel hidden">
+ <div class="row"><h2 id="drawerTitle">All apps</h2><div class="btn glass" data-do="close">Close</div></div>
+ <div id="grid" class="chips"></div>
+</div>
+
+<div id="show" class="overlay hidden">
+ <div id="sClock" class="clock"></div>
+ <div class="hero"><img id="showCarImg" class="car-real" src="car.jpg" alt="Maruti Suzuki Ritz"><i class="spot" style="left:36%;top:48%"></i><i class="spot" style="left:11%;top:47%"></i></div><canvas id="showCar3d" class="car3d hidden"></canvas>
+ <div id="head" class="head"></div>
+ <div id="sub" class="muted2"></div><div id="smedia"><div class="np"></div><div class="row"><div class="btn glass" data-media="prev">&#9198;&#xFE0E;</div><div class="btn glass" data-media="toggle">&#9199;&#xFE0E;</div><div class="btn glass" data-media="next">&#9197;&#xFE0E;</div></div></div>
+</div>
+
+<script src="car3d.js"></script>
+<script src="app.js"></script>
+</body></html>
