@@ -244,6 +244,7 @@ public class MainActivity extends Activity {
             @Override public void onInit(int status) {
                 if (status != TextToSpeech.SUCCESS) {
                     ttsFailed = true;
+                    if (pendingSpeech != null) toast("Voice engine nahi mila. Text-to-speech settings check karo.");
                     pendingSpeech = null;
                     return;
                 }
@@ -303,8 +304,11 @@ public class MainActivity extends Activity {
             requestFocus();
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "swagat");
         } else if (ttsFailed) {
-            abandonFocus();
-            toast("Voice engine nahi mila. Settings mein 'My audio' use karo.");
+            // engine may have been installed after start: try again
+            ttsFailed = false;
+            if (tts != null) tts.shutdown();
+            pendingSpeech = text;
+            initTts();
         } else {
             pendingSpeech = text;
         }
@@ -591,6 +595,39 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /** The playing (else most recent) media session; null if none or no notification access. */
+    private android.media.session.MediaController player() {
+        try {
+            android.media.session.MediaSessionManager m =
+                    (android.media.session.MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+            List<android.media.session.MediaController> all =
+                    m.getActiveSessions(new ComponentName(this, MediaListener.class));
+            for (android.media.session.MediaController c : all) {
+                if (c.getPlaybackState() != null
+                        && c.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PLAYING) {
+                    return c;
+                }
+            }
+            return all.isEmpty() ? null : all.get(0);
+        } catch (SecurityException e) {
+            return null;
+        }
+    }
+
+    private boolean hasMediaAccess() {
+        String on = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        return on != null && on.contains(getPackageName() + "/");
+    }
+
+    private String drawableData(Drawable d) {
+        Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+        d.setBounds(0, 0, 96, 96);
+        d.draw(new Canvas(b));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.PNG, 100, out);
+        return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
     // ---- helpers ----------------------------------------------------------
 
     private void js(final String code) {
@@ -812,8 +849,57 @@ public class MainActivity extends Activity {
             int key = "next".equals(action) ? KeyEvent.KEYCODE_MEDIA_NEXT
                     : "prev".equals(action) ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
                     : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+            android.media.session.MediaController c = player();
+            if (c != null) {
+                android.media.session.MediaController.TransportControls t = c.getTransportControls();
+                if (key == KeyEvent.KEYCODE_MEDIA_NEXT) t.skipToNext();
+                else if (key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) t.skipToPrevious();
+                else if (c.getPlaybackState() != null && c.getPlaybackState().getState()
+                        == android.media.session.PlaybackState.STATE_PLAYING) t.pause();
+                else t.play();
+                return;
+            }
             audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
             audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        }
+
+        @JavascriptInterface
+        public String now() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("access", hasMediaAccess());
+                android.media.session.MediaController c = player();
+                android.media.MediaMetadata m = c == null ? null : c.getMetadata();
+                if (m != null) {
+                    CharSequence t = m.getText(android.media.MediaMetadata.METADATA_KEY_TITLE);
+                    if (t == null) t = m.getText(android.media.MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
+                    CharSequence a = m.getText(android.media.MediaMetadata.METADATA_KEY_ARTIST);
+                    o.put("t", t == null ? "" : t.toString());
+                    o.put("a", a == null ? "" : a.toString());
+                }
+            } catch (Exception ignored) {
+                // nothing to show
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void mediaAccess() {
+            safeStart(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+        }
+
+        @JavascriptInterface
+        public String kindIcon(String kind) {
+            try {
+                Intent i = "music".equals(kind)
+                        ? new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC)
+                        : "phone".equals(kind) ? new Intent(Intent.ACTION_DIAL)
+                        : new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0"));
+                ResolveInfo r = getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+                return r == null ? "" : drawableData(r.loadIcon(getPackageManager()));
+            } catch (Exception e) {
+                return "";
+            }
         }
 
         @JavascriptInterface
