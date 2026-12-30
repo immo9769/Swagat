@@ -2,42 +2,103 @@
 @font-face{font-family:R;font-weight:700;src:url(fonts/rajdhani-latin-700-normal.woff2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
-html,body{margin:0;height:100%;overflow:hidden}
-body{font:500 3.8vmin R,sans-serif}
-.screen,.panel,.overlay{position:fixed;top:0;left:0;right:0;bottom:0;padding:3vmin 4vmin}
-.screen{display:flex;flex-direction:column}
-.panel{overflow-y:auto;z-index:2}
+html,body{margin:0;height:100%;overflow:hidden;background:#060b18}
+body{font:500 3.6vmin R,sans-serif}
+
+/* Animated Liquid Aurora Background */
+.aurora{
+  position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(76,201,240,0.28), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(255,197,61,0.22), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(183,148,255,0.18), transparent 55%);
+  animation:auroraMove 14s ease-in-out infinite alternate;
+  filter:blur(32px);
+}
+@keyframes auroraMove{
+  0%{transform:translate3d(-3%, -2%, 0) scale(1)}
+  100%{transform:translate3d(3%, 2%, 0) scale(1.08)}
+}
+
+.screen,.panel,.overlay{position:fixed;top:0;left:0;right:0;bottom:0;padding:2.6vmin 3.4vmin;z-index:1}
+.screen{display:flex;flex-direction:column;gap:2vmin}
+.panel{overflow-y:auto;z-index:2;backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%)}
 .hidden{display:none!important}
-.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.greet,.big{font-size:7vmin;font-weight:700}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-width:12vmin;height:12vmin;padding:0 2.5vmin;margin:.8vmin;border-radius:3vmin;font-weight:700}
-.main{flex:1;display:flex;min-height:0}
-.clockbox{width:36%;display:flex;flex-direction:column;justify-content:center}
-.clock{font-size:24vmin;font-weight:700;line-height:1;white-space:nowrap}
-.clock small{font-size:6vmin}
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-.lane{display:block;width:80%;height:1vmin;border-radius:1vmin;margin-top:2vmin}
-.car{display:flex;flex-direction:column;align-items:center}
-.car svg{width:54vw;height:46vh}
-.car img{max-width:54vw;max-height:46vh;border-radius:4vmin}
-.plate{background:#fff;color:#111;padding:0 3vmin;border-radius:1vmin;font-weight:700;margin-top:1vmin}
-label{display:block;margin:2vmin 0}
-input{display:block;width:100%;height:11vmin;border:0;border-radius:2vmin;padding:0 2vmin;font:inherit;margin-top:1vmin}
-.chips{display:flex;flex-wrap:wrap}
-.tile{width:22vmin;margin:1vmin;text-align:center;overflow:hidden}
-.tile img{width:11vmin;height:11vmin;display:block;margin:0 auto}
-.overlay{z-index:3;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.overlay .car svg{width:60vw}
-.head{font-size:9vmin;font-weight:700;line-height:1.1;margin-top:2vmin;transition:opacity 1s}
-.muted2{opacity:.65}
-.lamp{fill:#8b94a8}.glow{opacity:0;transition:opacity .25s}
-.lights .lamp{fill:#fff8dc}.lights .glow{opacity:1}
-.shell,.car img{transition:opacity 1s}
-.dim .shell,.dim .car img{opacity:.12}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1vmin}
+.greet,.big{font-size:6.4vmin;font-weight:700;letter-spacing:.02em}
+.muted{opacity:.72;font-size:3vmin}
+
+/* Liquid Glass Surfaces */
+.glass,.glass-bar,.glass-card,.glass-section{
+  background:linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,0.22);
+  box-shadow:0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.glass-bar{border-radius:3.5vmin;padding:1.2vmin 2.2vmin}
+.glass-card{border-radius:4vmin;padding:2.8vmin 3.2vmin}
+.glass-section{border-radius:3.5vmin;padding:2.4vmin 3vmin;margin:2vmin 0}
+.glass-section h3{margin:0 0 1.4vmin;font-size:4.4vmin;font-weight:700;opacity:.92}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:11vmin;height:10.5vmin;padding:0 2.4vmin;margin:.6vmin;
+  border-radius:2.8vmin;font-weight:700;cursor:pointer;
+  transition:transform .16s ease, box-shadow .16s ease, background .2s ease;
+}
+.btn:active{transform:scale(0.95)}
+.btn.primary,.btn.on{box-shadow:0 4px 18px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.4)}
+
+.main{flex:1;display:flex;min-height:0;gap:2.5vmin;align-items:stretch}
+.clockbox{width:38%;display:flex;flex-direction:column;justify-content:center}
+.clock{font-size:21vmin;font-weight:700;line-height:1;white-space:nowrap}
+.clock small{font-size:5.5vmin}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;position:relative}
+.car3d{width:100%;height:100%;max-height:54vh;touch-action:none;cursor:grab}
+.car3d:active{cursor:grabbing}
+
+/* Animated Lane Texture */
+.lane{
+  display:block;width:82%;height:1vmin;border-radius:1vmin;margin-top:.5vmin;
+  background-size:200% 100%;
+  animation:laneFlow 2.6s linear infinite;
+  opacity:.85;
+}
+@keyframes laneFlow{
+  0%{background-position:0% 0%}
+  100%{background-position:200% 0%}
+}
+
+label{display:block;margin:1.8vmin 0}
+input{
+  display:block;width:100%;height:10.5vmin;border:1px solid rgba(255,255,255,0.2);
+  border-radius:2.4vmin;padding:0 2.4vmin;font:inherit;margin-top:1vmin;
+  background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);
+}
+.chips{display:flex;flex-wrap:wrap;gap:.4vmin}
+.tile{
+  width:21vmin;margin:.8vmin;padding:1.4vmin;border-radius:2.8vmin;
+  text-align:center;overflow:hidden;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+}
+.tile img{width:10vmin;height:10vmin;display:block;margin:0 auto .8vmin}
+
+.overlay{
+  z-index:3;background:radial-gradient(circle at center, rgba(16,24,48,0.92), rgba(4,6,14,0.98));
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  backdrop-filter:blur(24px);
+}
+.overlay .car3d{width:70vw;height:42vh}
+.head{font-size:8.5vmin;font-weight:700;line-height:1.1;margin-top:1.5vmin;transition:opacity 1s}
+.muted2{opacity:.7}
+.dim .car3d{opacity:.18;transition:opacity 1s}
 .dim .head{opacity:0}
-.saver .car svg{width:40vw;height:26vh}
-@media (orientation:portrait){.main{flex-direction:column}.clockbox{width:100%;align-items:center}.car svg{width:90vw;height:30vh}.car img{max-width:90vw;max-height:30vh}.dock{justify-content:center}.overlay .car svg{width:92vw}}
-.car img.spin{width:54vw;height:44vh;object-fit:contain}.dim .car img{opacity:.12}
-.shadow{display:block;width:46vw;height:4vmin;margin-top:-1vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0))}
-.screen .shadow{background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,0))}
-@media (orientation:portrait){.car img.spin{width:90vw;height:30vh}.shadow{width:76vw}}
+
+@media (orientation:portrait){
+  .main{flex-direction:column}
+  .clockbox{width:100%;align-items:center;text-align:center}
+  .car3d{height:34vh}
+  .dock{justify-content:center}
+  .overlay .car3d{width:92vw;height:34vh}
+}
