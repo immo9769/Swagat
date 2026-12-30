@@ -58,6 +58,7 @@ body{font:500 3.6vmin R,sans-serif}
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;position:relative}
 .car-real{
   width:100%;max-width:62vw;max-height:54vh;object-fit:contain;
+  border-radius:3.5vmin;
   filter:drop-shadow(0 20px 32px rgba(0,0,0,0.7));
   animation:carFloat 4.5s ease-in-out infinite alternate;
 }

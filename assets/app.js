@@ -63,8 +63,8 @@ function greeting(){var h=new Date().getHours();return h>=4&&h<12?'Good morning'
 function fill(t){return String(t).replace(/\{name\}/g,function(){return S.name;}).replace(/\{greeting\}/g,greeting());}
 function drive(){var m=Math.max(0,Math.floor((Date.now()-S.tripStart)/60000));return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min';}
 
-var carHome=new Car3D($('homeCar3d'),{model:S.carModel,paint:PAINT[S.paint]||PAINT.silver,plate:S.plate,accent:'#FFC53D'});
-var carShow=new Car3D($('showCar3d'),{model:S.carModel,paint:PAINT[S.paint]||PAINT.silver,plate:S.plate,accent:'#FFC53D'});
+var carHome={setOptions:function(){},render:function(){},lights:false};
+var carShow={setOptions:function(){},render:function(){},lights:false};
 
 function syncActiveCarToRoot(){
   var c=S.cars[S.activeCar]||S.cars[0];
@@ -77,7 +77,7 @@ function syncRootToActiveCar(){
 syncActiveCarToRoot();
 
 function updateCar3D(){
-  var t=THEMES[S.theme]||THEMES.raat;
+  var t=THEMES[S.theme]||THEMES.Midnight;
   var paintHex=S.customPaint||PAINT[S.paint]||PAINT.silver;
   var opts={model:S.carModel,paint:paintHex,plate:S.plate,accent:t[2]};
   carHome.setOptions(opts);
@@ -86,7 +86,7 @@ function updateCar3D(){
 }
 
 function theme(){
-  var t=THEMES[S.theme]||THEMES.raat;
+  var t=THEMES[S.theme]||THEMES.Midnight;
   $('theme').textContent=
     '.screen,.panel{color:'+t[3]+';background:linear-gradient(145deg,'+t[1]+'cc,'+t[0]+'ee 75%)}'+
     '.btn,input{color:'+t[3]+'}'+
