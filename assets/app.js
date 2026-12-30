@@ -339,5 +339,5 @@ window.App={
 
 theme();home();setInterval(tick,1000);
 if(!S.tripStart){S.tripStart=Date.now();save();}
-if(N.consumeWelcome())welcome();else arm();
+N.consumeWelcome();welcome();
 })();
