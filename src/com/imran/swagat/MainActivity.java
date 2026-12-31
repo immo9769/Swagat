@@ -842,8 +842,24 @@ public class MainActivity extends Activity {
                 safeStart(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC));
             } else if ("phone".equals(what)) {
                 safeStart(new Intent(Intent.ACTION_DIAL));
+            } else if ("wifi".equals(what)) {
+                safeStart(new Intent(Settings.ACTION_WIFI_SETTINGS));
+            } else if ("bluetooth".equals(what)) {
+                safeStart(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
             } else if ("android".equals(what)) {
                 safeStart(new Intent(Settings.ACTION_SETTINGS));
+            }
+        }
+
+        @JavascriptInterface
+        public void setVolume(int percent) {
+            try {
+                int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                int clamped = Math.max(0, Math.min(100, percent));
+                int target = Math.round((clamped / 100f) * max);
+                audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0);
+            } catch (Exception ignored) {
+                // ignore volume errors
             }
         }
 
@@ -872,6 +888,9 @@ public class MainActivity extends Activity {
             try {
                 o.put("access", hasMediaAccess());
                 android.media.session.MediaController c = player();
+                boolean playing = c != null && c.getPlaybackState() != null
+                        && c.getPlaybackState().getState() == android.media.session.PlaybackState.STATE_PLAYING;
+                o.put("playing", playing);
                 android.media.MediaMetadata m = c == null ? null : c.getMetadata();
                 if (m != null) {
                     CharSequence t = m.getText(android.media.MediaMetadata.METADATA_KEY_TITLE);
