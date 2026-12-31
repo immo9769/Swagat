@@ -967,5 +967,49 @@ public class MainActivity extends Activity {
                 return "";
             }
         }
+
+        @JavascriptInterface
+        public String bluetoothInfo() {
+            JSONObject out = new JSONObject();
+            JSONArray devs = new JSONArray();
+            try {
+                android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+                if (bt == null) {
+                    out.put("available", false);
+                    out.put("enabled", false);
+                    out.put("name", "");
+                    out.put("devices", devs);
+                    return out.toString();
+                }
+                out.put("available", true);
+                out.put("enabled", bt.isEnabled());
+                String adapterName = "";
+                try {
+                    adapterName = bt.getName() == null ? "" : bt.getName();
+                } catch (SecurityException ignored) {
+                    adapterName = "";
+                }
+                out.put("name", adapterName);
+                try {
+                    java.util.Set<android.bluetooth.BluetoothDevice> bonded = bt.getBondedDevices();
+                    if (bonded != null) {
+                        for (android.bluetooth.BluetoothDevice d : bonded) {
+                            JSONObject item = new JSONObject();
+                            item.put("id", d.getAddress());
+                            item.put("name", d.getName() == null || d.getName().isEmpty() ? d.getAddress() : d.getName());
+                            item.put("role", "Bluetooth Device");
+                            item.put("status", "Paired");
+                            devs.put(item);
+                        }
+                    }
+                } catch (SecurityException ignored) {
+                    // Android 12+ may restrict bonded device enumeration without BLUETOOTH_CONNECT
+                }
+                out.put("devices", devs);
+            } catch (Exception ignored) {
+                // return partial/empty JSON safely
+            }
+            return out.toString();
+        }
     }
 }
