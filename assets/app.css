@@ -97,7 +97,9 @@ body{font:500 3.2vmin R,sans-serif}
 
 /* Bottom Floating Icon Dock */
 .dock-wrap{display:flex;justify-content:center}
-.dock{display:inline-flex;align-items:center;gap:.8vmin;padding:.8vmin 1.6vmin}
+.dock{display:inline-flex;align-items:center;gap:1.2vmin;padding:1vmin 2vmin}
+.dock-app{flex-direction:column;min-width:11.5vmin;height:11vmin;padding:.8vmin 1.2vmin;gap:.5vmin}
+.dock-label{font-size:2.1vmin;font-weight:700;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:11vmin}
 .ico{width:4.4vmin;height:4.4vmin;fill:currentColor;margin-right:.8vmin;flex-shrink:0}
 .sc-icon{width:5.8vmin;height:5.8vmin;border-radius:1.4vmin;object-fit:contain}
 
