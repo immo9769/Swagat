@@ -184,6 +184,7 @@ function saver(){
 }
 
 function renderGarage(){
+  if(!$('garageList'))return;
   $('garageList').innerHTML=S.cars.map(function(c,i){
     return '<div class="btn glass'+(i===S.activeCar?' on':'')+'" data-car="'+i+'">'+esc(c.carName||'Car '+(i+1))+'</div>';
   }).join('');
