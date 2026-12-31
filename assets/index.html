@@ -1,125 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<link rel="stylesheet" href="app.css"><style id="theme"></style></head><body>
-<div class="aurora"></div>
-<div id="home" class="screen">
- <div class="cockpit">
-  <!-- Left: Speedometer & Navigation Card -->
-  <div class="cockpit-left glass-card" data-open="maps">
-   <div class="speed-row">
-    <div id="speedBox" class="speed-num"><span id="speedVal">0</span></div>
-    <div id="speedAlert" class="speed-alert hidden">OVER LIMIT!</div>
-   </div>
-   <div id="greet" class="greet-sub"></div>
-   <div class="nav-hint">Tap for Navigation</div>
-  </div>
-
-  <!-- Center: Media Player & Clock -->
-  <div class="cockpit-center">
-   <div class="media-card glass-card">
-    <div class="media-top">
-     <div class="media-art"><svg class="ico-lg" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
-     <div id="nowPlaying" class="now-playing">Music: Ready (BT / YouTube / Saavn)</div>
-    </div>
-    <div class="media-bar"><i></i></div>
-    <div class="media-btns">
-     <div class="btn glass" data-media="prev">&#9198;&#xFE0E;</div>
-     <div class="btn primary round" data-media="toggle">&#9199;&#xFE0E;</div>
-     <div class="btn glass" data-media="next">&#9197;&#xFE0E;</div>
-    </div>
-   </div>
-   <div class="clock-col">
-    <div id="clock" class="clock"></div>
-    <div id="date" class="muted"></div>
-   </div>
-  </div>
-
-  <!-- Right: Ritz Car on Glowing Platform -->
-  <div class="cockpit-right">
-   <div class="top-pills">
-    <div class="btn glass pill" data-do="nextTheme"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>Theme</div>
-    <div class="btn glass pill" data-do="apps"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>All apps</div>
-    <div class="btn glass pill" data-do="settings"><svg class="ico" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>Settings</div>
-   </div>
-   <div class="stage">
-    <img id="homeCarImg" class="car-real" src="ritz.png" alt="Maruti Suzuki Ritz">
-    <div class="platform"></div>
-   </div>
-   <div id="carName" class="car-title"></div>
-  </div>
- </div>
-
- <!-- Bottom Floating App Dock (Big Icons + App Name Below) -->
- <div class="dock-wrap">
-  <div id="dockApps" class="dock glass-bar"></div>
- </div>
-</div>
-
-<!-- Clean Settings Panel -->
-<div id="settings" class="panel glass-panel hidden">
- <div class="row"><h2>Settings</h2><div class="btn primary" data-do="done">Done</div></div>
-
- <div class="glass-section">
-  <h3>My Car &amp; Speed Limit</h3>
-  <label>Car name<input data-key="carName" maxlength="30"></label>
-  <label>Number plate<input data-key="plate" maxlength="14"></label>
-  <label>Speed Limit (km/h)<input type="number" data-key="speedLimit" min="20" max="240"></label>
- </div>
-
- <div class="glass-section">
-  <h3>Dock Shortcuts (CRUD)</h3>
-  <div id="dockCrud" class="chips"></div>
-  <div class="chips"><div class="btn primary" data-do="addShortcut">+ Add App Shortcut</div></div>
- </div>
-
- <div class="glass-section">
-  <h3>Driver &amp; Welcome</h3>
-  <label>Your name<input data-key="name" maxlength="30"></label>
-  <label>Welcome message ({greeting}, {name})<input data-key="message" maxlength="160"></label>
-  <p>Welcome sound</p><div class="chips" data-key="sound"></div>
-  <div class="chips">
-   <div class="btn glass" data-do="audio">Choose my audio</div>
-   <div class="btn glass" data-do="noaudio">Remove audio</div>
-   <div class="btn glass" data-do="preview">Preview welcome</div>
-  </div>
- </div>
-
- <div class="glass-section">
-  <h3>Theme &amp; Display</h3>
-  <p>Theme</p><div class="chips" data-key="theme"></div>
-  <div class="chips">
-   <label class="btn glass" style="margin:.4vmin">Upload Background<input id="bgFile" type="file" accept="image/*" style="display:none"></label>
-   <div class="btn glass" data-do="resetBg">Reset Background</div>
-  </div>
-  <p>Welcome again after screen off (minutes)</p><div class="chips" data-key="welcomeGap"></div>
-  <p>Screensaver after (seconds, 0 = off)</p><div class="chips" data-key="saverAfter"></div>
-  <label>Screensaver voice line (empty = silent)<input data-key="saverMessage" maxlength="120"></label>
-  <label>Goodbye message<input data-key="byeMessage" maxlength="120"></label>
-  <div class="chips">
-   <div class="btn glass" data-do="home">Home screen on / off</div>
-   <div class="btn glass" data-do="android">Android settings</div>
-  </div>
-  <p id="info" class="muted"></p>
- </div>
-</div>
-
-<div id="drawer" class="panel glass-panel hidden">
- <div class="row"><h2 id="drawerTitle">All apps</h2><div class="btn glass" data-do="close">Close</div></div>
- <div id="grid" class="chips"></div>
-</div>
-
-<div id="show" class="overlay hidden">
- <div id="sClock" class="clock"></div>
- <img id="showCarImg" class="car-real" src="ritz.png" alt="Maruti Suzuki Ritz">
- <div id="head" class="head"></div>
- <div id="sub" class="muted2"></div>
- <div id="sNowPlaying" class="muted2 now-playing" style="margin-top:1.2vmin"></div>
- <div class="row saver-media" style="margin-top:1.5vmin">
-  <div class="btn glass" data-media="prev">&#9198;&#xFE0E;</div>
-  <div class="btn primary" data-media="toggle">&#9199;&#xFE0E;</div>
-  <div class="btn glass" data-media="next">&#9197;&#xFE0E;</div>
- </div>
-</div>
-
-<script src="app.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en" data-theme="electro">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Swagat — Electro Car Infotainment Dashboard</title>
+    <meta
+      name="description"
+      content="Responsive 16:9 landscape car infotainment dashboard with glassmorphism UI, 5-theme CSS variable engine, Bluetooth music player, and vehicle showcase."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="./assets/index-refJTTMy.js"></script>
+    <link rel="stylesheet" href="./assets/index-lkenOeqY.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

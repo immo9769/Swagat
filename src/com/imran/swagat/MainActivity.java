@@ -102,12 +102,15 @@ public class MainActivity extends Activity {
         welcomePending = welcomeDueOnStart(getIntent());
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0B1530"));
+        web.setBackgroundColor(Color.parseColor("#080E1A"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
+        ws.setAllowFileAccessFromFileURLs(true);
+        ws.setAllowUniversalAccessFromFileURLs(true);
         ws.setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
