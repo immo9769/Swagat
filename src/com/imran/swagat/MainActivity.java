@@ -203,7 +203,8 @@ public class MainActivity extends Activity {
     // ---- welcome timing ---------------------------------------------------
 
     private boolean welcomeDueOnStart(Intent intent) {
-        if (intent != null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) return true;
+        if (intent != null && (intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+                || intent.hasCategory(Intent.CATEGORY_HOME))) return true;
         long last = prefs.getLong("lastSeen", -1);
         long now = SystemClock.elapsedRealtime();
         if (last < 0 || now < last || bootCount() != prefs.getInt("bootCount", -1)) return true;
