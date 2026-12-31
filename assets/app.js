@@ -107,7 +107,7 @@ function tick(){
   $('clock').innerHTML=N.is24h()?h+':'+m:(h%12||12)+':'+m+'<small> '+(h<12?'AM':'PM')+'</small>';
   $('greet').textContent=greeting()+', '+S.name;
   $('date').textContent=d.toDateString();
-  var np=(N.nowPlaying&&N.nowPlaying())||'Tap \u25B6 to play music';
+  var np=(N.nowPlaying&&N.nowPlaying())||'Music: Ready (BT / YouTube / Saavn)';
   if($('nowPlaying'))$('nowPlaying').textContent=np;
   if($('sNowPlaying'))$('sNowPlaying').textContent=np;
   if(mode==='saver')$('sClock').innerHTML=$('clock').innerHTML;

@@ -6,24 +6,20 @@
  <div class="row glass-bar">
   <div><div id="greet" class="greet"></div><div id="date" class="muted"></div></div>
   <div class="row">
-   <div class="btn glass" data-do="nextTheme">Theme</div>
-   <div class="btn glass" data-do="bye">End trip</div>
-   <div class="btn glass" data-do="settings">Settings</div>
+   <div class="btn glass" data-do="nextTheme"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>Theme</div>
+   <div class="btn glass" data-do="bye"><svg class="ico" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v3H3v4h7v3zm9-14H5c-1.1 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>End trip</div>
+   <div class="btn glass" data-do="settings"><svg class="ico" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>Settings</div>
   </div>
  </div>
  <div class="main">
   <div class="clockbox glass-card">
    <div id="clock" class="clock"></div>
    <div class="speed-row">
-    <div id="speedBox" class="speed-box"><span id="speedVal">0</span> <small>km/h</small></div>
+    <div id="speedBox" class="speed-num"><span id="speedVal">0</span></div>
     <div id="speedAlert" class="speed-alert hidden">OVER LIMIT!</div>
    </div>
    <div id="carName" class="big"></div>
-   <div id="nowPlaying" class="muted now-playing">No music playing</div>
-   <div class="row" style="margin-top:1.2vmin">
-    <div class="btn glass" data-nav="home">&#127968; Home</div>
-    <div class="btn glass" data-nav="work">&#128188; Work</div>
-   </div>
+   <div id="nowPlaying" class="muted now-playing">Music: Ready (BT / YouTube / Saavn)</div>
   </div>
   <div class="stage">
    <img id="homeCarImg" class="car-real" src="ritz.png" alt="Maruti Suzuki Ritz">
@@ -38,7 +34,7 @@
   </div>
   <div class="row" id="dockApps"></div>
   <div class="row">
-   <div class="btn glass" data-do="apps">All apps</div>
+   <div class="btn glass" data-do="apps"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>All apps</div>
   </div>
  </div>
 </div>
