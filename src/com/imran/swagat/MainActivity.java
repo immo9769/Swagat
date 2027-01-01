@@ -278,17 +278,69 @@ public class MainActivity extends Activity {
         });
     }
 
+    private Runnable pendingSpeakTask;
+
+    private void applyVoiceStyle() {
+        if (!ttsReady || tts == null) return;
+        String style = settings().optString("voiceStyle", "default");
+        float pitch = 1.0f;
+        float rate = 1.0f;
+        if ("female".equals(style)) {
+            pitch = 1.18f;
+            rate = 0.98f;
+        } else if ("male".equals(style)) {
+            pitch = 0.85f;
+            rate = 0.96f;
+        } else if ("captain".equals(style)) {
+            pitch = 0.78f;
+            rate = 0.90f;
+        } else if ("warm".equals(style)) {
+            pitch = 1.06f;
+            rate = 0.92f;
+        }
+        try {
+            tts.setPitch(pitch);
+            tts.setSpeechRate(rate);
+            if ("female".equals(style) || "male".equals(style) || "captain".equals(style)) {
+                java.util.Set<android.speech.tts.Voice> voices = tts.getVoices();
+                if (voices != null) {
+                    boolean wantFemale = "female".equals(style);
+                    for (android.speech.tts.Voice v : voices) {
+                        if (v == null || v.getLocale() == null) continue;
+                        String n = v.getName() == null ? "" : v.getName().toLowerCase(Locale.US);
+                        if (!"en".equalsIgnoreCase(v.getLocale().getLanguage())) continue;
+                        boolean isFem = n.contains("female") || n.contains("-f") || n.contains("sfg") || n.contains("iom");
+                        boolean isMal = n.contains("male") || n.contains("-m") || n.contains("iol") || n.contains("iob");
+                        if ((wantFemale && isFem) || (!wantFemale && isMal)) {
+                            tts.setVoice(v);
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // keep default engine voice if selection fails
+        }
+    }
+
     private void play(String mode, final String text) {
         stopSound();
         Runnable speak = new Runnable() {
             @Override public void run() {
+                pendingSpeakTask = null;
                 say(text);
             }
         };
         if ("chime_voice".equals(mode)) {
-            playClip(R.raw.chime, null, speak);
-        } else if ("cabin".equals(mode)) {
-            playClip(R.raw.cabin, null, speak);
+            // Start welcome message immediately after the chime attack (no trailing silence delay)
+            playClip(R.raw.chime, null, null);
+            pendingSpeakTask = speak;
+            handler.postDelayed(speak, 260);
+        } else if ("cabin".equals(mode) || "airline".equals(mode)) {
+            // Play airline ding-dong chime and begin greeting immediately without delay
+            playClip(R.raw.cabin, null, null);
+            pendingSpeakTask = speak;
+            handler.postDelayed(speak, 320);
         } else if ("voice".equals(mode)) {
             say(text);
         } else if ("chime".equals(mode)) {
@@ -305,6 +357,7 @@ public class MainActivity extends Activity {
 
     private void say(String text) {
         if (ttsReady) {
+            applyVoiceStyle();
             requestFocus();
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "swagat");
         } else if (ttsFailed) {
@@ -359,6 +412,10 @@ public class MainActivity extends Activity {
 
     private void stopSound() {
         handler.removeCallbacks(stopLongClip);
+        if (pendingSpeakTask != null) {
+            handler.removeCallbacks(pendingSpeakTask);
+            pendingSpeakTask = null;
+        }
         pendingSpeech = null;
         releasePlayer();
         if (ttsReady) tts.stop();
